@@ -1,4 +1,7 @@
 is_global = true
+build_property.MudDebugAnalyzer = 
+build_property.MudAllowedAttributePattern = 
+build_property.MudAllowedAttributeList = 
 build_property.TargetFramework = net10.0
 build_property.TargetFrameworkIdentifier = .NETCoreApp
 build_property.TargetFrameworkVersion = v10.0
@@ -40,6 +43,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Apps/ElementaryBridge/ElementaryBridge.Web/Components/Pages/NotFound.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOb3RGb3VuZC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Apps/ElementaryBridge/ElementaryBridge.Web/Components/Pages/ToolSlotConfigurations.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xUb29sU2xvdENvbmZpZ3VyYXRpb25zLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Apps/ElementaryBridge/ElementaryBridge.Web/Components/Pages/Weather.razor]

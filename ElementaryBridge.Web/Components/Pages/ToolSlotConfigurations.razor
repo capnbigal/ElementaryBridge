@@ -1,0 +1,143 @@
+@page "/tool-slot-configurations"
+@inject IToolSlotConfigurationService ToolSlotConfigurationService
+
+<PageTitle>Tool Slot Configurations</PageTitle>
+
+<div class="tsc-page">
+    <MudText Typo="Typo.h5" Class="mb-4">Tool Slot Configurations</MudText>
+
+    <div class="tsc-grid-wrapper">
+        <MudDataGrid T="ToolSlotConfiguration"
+                     Items="@_items"
+                     ReadOnly="true"
+                     Dense="true"
+                     Hover="true"
+                     Bordered="true"
+                     Striped="true"
+                     Loading="@_loading"
+                     SortMode="SortMode.Multiple"
+                     Filterable="true"
+                     FilterMode="DataGridFilterMode.ColumnFilterRow"
+                     QuickFilter="@_quickFilter"
+                     FixedHeader="true"
+                     Height="calc(100vh - 260px)">
+            <ToolBarContent>
+                <MudTextField @bind-Value="_searchString"
+                              Placeholder="Search..."
+                              Adornment="Adornment.Start"
+                              Immediate="true"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              IconSize="Size.Medium"
+                              Class="mt-0"
+                              Clearable="true" />
+            </ToolBarContent>
+            <Columns>
+                <PropertyColumn Property="x => x.CID" Title="CID" />
+                <PropertyColumn Property="x => x.FAMILY" Title="FAMILY" />
+                <PropertyColumn Property="x => x.MT_CODE" Title="MT_CODE" />
+                <PropertyColumn Property="x => x.DESTINATION" Title="DESTINATION" />
+                <PropertyColumn Property="x => x.FCL1" Title="FCL1" />
+                <PropertyColumn Property="x => x.FCL2" Title="FCL2" />
+                <PropertyColumn Property="x => x.FCR1" Title="FCR1" />
+                <PropertyColumn Property="x => x.FFL1" Title="FFL1" />
+                <PropertyColumn Property="x => x.FFL2" Title="FFL2" />
+                <PropertyColumn Property="x => x.FFR1" Title="FFR1" />
+                <PropertyColumn Property="x => x.FFR2" Title="FFR2" />
+                <PropertyColumn Property="x => x.FFR3" Title="FFR3" />
+                <PropertyColumn Property="x => x.FFR4" Title="FFR4" />
+                <PropertyColumn Property="x => x.RCL1" Title="RCL1" />
+                <PropertyColumn Property="x => x.RCR1" Title="RCR1" />
+                <PropertyColumn Property="x => x.RCR2" Title="RCR2" />
+                <PropertyColumn Property="x => x.RFL1" Title="RFL1" />
+                <PropertyColumn Property="x => x.RFR1" Title="RFR1" />
+                <PropertyColumn Property="x => x.RFR2" Title="RFR2" />
+                <TemplateColumn Title="IsActive" SortBy="@(x => x.IsActive)">
+                    <CellTemplate>
+                        <MudIcon Icon="@(context.Item.IsActive ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Cancel)"
+                                 Color="@(context.Item.IsActive ? Color.Success : Color.Default)"
+                                 Size="Size.Small" />
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+            <PagerContent>
+                <MudDataGridPager T="ToolSlotConfiguration"
+                                  PageSizeOptions="new int[] { 10, 25, 50, 100 }" />
+            </PagerContent>
+            <NoRecordsContent>
+                <MudText>No records found.</MudText>
+            </NoRecordsContent>
+            <LoadingContent>
+                <MudText>Loading...</MudText>
+            </LoadingContent>
+        </MudDataGrid>
+    </div>
+</div>
+
+<style>
+    .tsc-page {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .tsc-grid-wrapper {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+</style>
+
+@code {
+    private IEnumerable<ToolSlotConfiguration> _items = Array.Empty<ToolSlotConfiguration>();
+    private bool _loading = true;
+    private string _searchString = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        _loading = true;
+        try
+        {
+            _items = await ToolSlotConfigurationService.GetAllAsync();
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Func<ToolSlotConfiguration, bool> _quickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+            return true;
+
+        var s = _searchString.Trim();
+
+        return Contains(x.CID.ToString(), s)
+            || Contains(x.FAMILY, s)
+            || Contains(x.MT_CODE, s)
+            || Contains(x.DESTINATION, s)
+            || Contains(x.FCL1, s)
+            || Contains(x.FCL2, s)
+            || Contains(x.FCR1, s)
+            || Contains(x.FFL1, s)
+            || Contains(x.FFL2, s)
+            || Contains(x.FFR1, s)
+            || Contains(x.FFR2, s)
+            || Contains(x.FFR3, s)
+            || Contains(x.FFR4, s)
+            || Contains(x.RCL1, s)
+            || Contains(x.RCR1, s)
+            || Contains(x.RCR2, s)
+            || Contains(x.RFL1, s)
+            || Contains(x.RFR1, s)
+            || Contains(x.RFR2, s);
+    };
+
+    private static bool Contains(string? value, string search)
+        => !string.IsNullOrEmpty(value)
+           && value.Contains(search, StringComparison.OrdinalIgnoreCase);
+}
