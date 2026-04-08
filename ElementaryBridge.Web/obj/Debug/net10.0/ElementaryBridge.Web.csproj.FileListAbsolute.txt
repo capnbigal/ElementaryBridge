@@ -71,8 +71,6 @@ C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\0fd2x
 C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\ay4m8qnusq-{0}-abdmv1u4y3-abdmv1u4y3.gz
 C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\829cqjlayg-{0}-b9228eflpl-b9228eflpl.gz
 C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\f2hj2cbdkw-{0}-2tj1sjhksk-2tj1sjhksk.gz
-C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\qlvwxwmzrt-{0}-nki6vote6w-nki6vote6w.gz
-C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\xj9iuuguxf-{0}-nki6vote6w-nki6vote6w.gz
 C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\staticwebassets.build.json
 C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\staticwebassets.build.json.cache
 C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\staticwebassets.development.json
@@ -130,4 +128,6 @@ C:\apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\ElementaryBridge
 C:\apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\tzxjg6is5z-{0}-u34o0xbo4m-u34o0xbo4m.gz
 C:\apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\0wz98yz2xy-{0}-gtd3sm4n1q-gtd3sm4n1q.gz
 C:\apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\Elementa.3B8BF67D.Up2Date
+C:\apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\qlvwxwmzrt-{0}-f7gr9vdpor-f7gr9vdpor.gz
+C:\apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\compressed\xj9iuuguxf-{0}-f7gr9vdpor-f7gr9vdpor.gz
 C:\Apps\ElementaryBridge\ElementaryBridge.Web\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

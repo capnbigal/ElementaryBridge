@@ -75,14 +75,23 @@
 
 <style>
     .tsc-page {
+        width: 100%;
         max-width: 100%;
+        min-width: 0;
         overflow-x: hidden;
     }
 
     .tsc-grid-wrapper {
         width: 100%;
         max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
+    }
+
+    /* Let the MudDataGrid's internal table size to its content
+       so the wrapper's horizontal scrollbar takes over. */
+    .tsc-grid-wrapper .mud-table-container {
+        overflow-x: visible;
     }
 </style>
 

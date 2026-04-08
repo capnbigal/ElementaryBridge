@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ElementaryBridge.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8e02173e436c9ffe7300bc8625907491ee8b3152")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1e57c952dec2b3508afdbe2292f6b18359a922ea")]
 [assembly: System.Reflection.AssemblyProductAttribute("ElementaryBridge.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ElementaryBridge.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
