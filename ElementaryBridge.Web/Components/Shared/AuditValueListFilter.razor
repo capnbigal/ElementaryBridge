@@ -1,0 +1,125 @@
+@*
+    Per-column multi-select value-list filter for
+    MudDataGrid<ToolSlotConfigurationAudit>.
+
+    Renders inline inside the column header's filter popover (via <FilterTemplate>)
+    when the grid uses DataGridFilterMode.ColumnFilterMenu, so the user sees the
+    checkable list of distinct, sorted values directly in the popover. Selecting
+    nothing clears the filter for that column. Selecting any subset filters rows
+    whose column value matches any selected entry (case-insensitive).
+*@
+
+<MudStack Class="pa-2" Spacing="1" Style="min-width: 240px; max-width: 340px;">
+    <div class="d-flex align-center justify-space-between" style="gap:0.5rem;">
+        <MudText Typo="Typo.subtitle2">@Label</MudText>
+        <MudButton Size="Size.Small"
+                   Variant="Variant.Text"
+                   Color="Color.Primary"
+                   OnClick="ClearAllAsync"
+                   Disabled="@(Selected.Count == 0)">
+            Clear
+        </MudButton>
+    </div>
+    <MudDivider />
+    <div style="max-height: 320px; overflow-y: auto;">
+        @foreach (var value in DistinctValues)
+        {
+            var captured = value;
+            <div class="px-1">
+                <MudCheckBox T="bool"
+                             Value="@Selected.Contains(captured)"
+                             ValueChanged="@(isChecked => OnToggleAsync(captured, isChecked))"
+                             Label="@captured"
+                             Dense="true"
+                             Size="Size.Small" />
+            </div>
+        }
+    </div>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired]
+    public FilterContext<ToolSlotConfigurationAudit> Context { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public Func<ToolSlotConfigurationAudit, string?> Getter { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IEnumerable<ToolSlotConfigurationAudit> Source { get; set; } = default!;
+
+    [Parameter]
+    public string Label { get; set; } = "Value";
+
+    private FilterDefinition<ToolSlotConfigurationAudit>? Concrete
+        => Context?.FilterDefinition as FilterDefinition<ToolSlotConfigurationAudit>;
+
+    private HashSet<string> Selected
+        => Concrete?.Value is HashSet<string> hs
+            ? hs
+            : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    private IEnumerable<string> DistinctValues
+    {
+        get
+        {
+            var values = Source
+                .Select(Getter)
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Select(v => v!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // Sort numerically when every value parses as a long, otherwise alphabetically.
+            if (values.Count > 0 && values.All(v => long.TryParse(v, out _)))
+                return values.OrderBy(v => long.Parse(v));
+
+            return values.OrderBy(v => v, StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    private async Task OnToggleAsync(string value, bool isChecked)
+    {
+        var def = Concrete;
+        if (def is null)
+            return;
+
+        var next = new HashSet<string>(Selected, StringComparer.OrdinalIgnoreCase);
+        if (isChecked)
+            next.Add(value);
+        else
+            next.Remove(value);
+
+        await ApplyAsync(def, next);
+    }
+
+    private async Task ClearAllAsync()
+    {
+        var def = Concrete;
+        if (def is null)
+            return;
+
+        await ApplyAsync(def, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+    }
+
+    private async Task ApplyAsync(FilterDefinition<ToolSlotConfigurationAudit> def, HashSet<string> next)
+    {
+        if (next.Count == 0)
+        {
+            def.Value = null;
+            def.FilterFunction = null;
+            await Context.Actions.ClearFilterAsync(def);
+            return;
+        }
+
+        var getter = Getter;
+        def.Value = next;
+        def.Title = Label;
+        def.FilterFunction = item =>
+        {
+            var s = getter(item);
+            return s != null && next.Contains(s.Trim());
+        };
+
+        await Context.Actions.ApplyFilterAsync(def);
+    }
+}

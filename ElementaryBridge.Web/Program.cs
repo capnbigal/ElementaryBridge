@@ -22,6 +22,7 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
 
 // Application services
 builder.Services.AddScoped<IToolSlotConfigurationService, ToolSlotConfigurationService>();
+builder.Services.AddScoped<IToolSlotConfigurationAuditService, ToolSlotConfigurationAuditService>();
 
 var app = builder.Build();
 

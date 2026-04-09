@@ -1,0 +1,169 @@
+@page "/tool-slot-configuration-audits"
+@using ElementaryBridge.Web.Components.Shared
+@inject IToolSlotConfigurationAuditService ToolSlotConfigurationAuditService
+
+<PageTitle>Tool Slot Configuration Audit History</PageTitle>
+
+<div class="tsca-page">
+    <MudText Typo="Typo.h5" Class="mb-3">Tool Slot Configuration Audit History</MudText>
+
+    <div class="tsca-grid-wrapper">
+        <MudDataGrid T="ToolSlotConfigurationAudit"
+                     Items="@_items"
+                     ReadOnly="true"
+                     Dense="true"
+                     Hover="true"
+                     Bordered="true"
+                     Striped="true"
+                     Loading="@_loading"
+                     SortMode="SortMode.Multiple"
+                     Filterable="true"
+                     FilterMode="DataGridFilterMode.ColumnFilterMenu"
+                     QuickFilter="@_quickFilter"
+                     FixedHeader="true"
+                     Height="calc(100vh - 280px)">
+            <ToolBarContent>
+                <MudTextField @bind-Value="_searchString"
+                              Placeholder="Search..."
+                              Adornment="Adornment.Start"
+                              Immediate="true"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              IconSize="Size.Medium"
+                              Class="mt-0"
+                              Clearable="true" />
+            </ToolBarContent>
+            <Columns>
+                <PropertyColumn Property="x => x.ChangedOnUtc"
+                                Title="Changed (UTC)"
+                                Format="yyyy-MM-dd HH:mm:ss"
+                                Filterable="false" />
+
+                <PropertyColumn Property="x => x.ChangedBy" Title="Changed By">
+                    <FilterTemplate>
+                        <AuditValueListFilter Context="@context" Getter="@(x => x.ChangedBy)" Source="@_items" Label="Changed By" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.AuditAction" Title="Action">
+                    <FilterTemplate>
+                        <AuditValueListFilter Context="@context" Getter="@(x => x.AuditAction)" Source="@_items" Label="Action" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.ToolSlotConfigurationId" Title="Record Id">
+                    <FilterTemplate>
+                        <AuditValueListFilter Context="@context" Getter="@(x => x.ToolSlotConfigurationId.ToString())" Source="@_items" Label="Record Id" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FieldName" Title="Field">
+                    <FilterTemplate>
+                        <AuditValueListFilter Context="@context" Getter="@(x => x.FieldName)" Source="@_items" Label="Field" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <TemplateColumn Title="Old Value" SortBy="@(x => x.OldValue)" Filterable="false">
+                    <CellTemplate>
+                        @if (string.IsNullOrEmpty(context.Item.OldValue))
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Secondary"><em>(null)</em></MudText>
+                        }
+                        else
+                        {
+                            @context.Item.OldValue
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+
+                <TemplateColumn Title="New Value" SortBy="@(x => x.NewValue)" Filterable="false">
+                    <CellTemplate>
+                        @if (string.IsNullOrEmpty(context.Item.NewValue))
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Secondary"><em>(null)</em></MudText>
+                        }
+                        else
+                        {
+                            @context.Item.NewValue
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+            <PagerContent>
+                <MudDataGridPager T="ToolSlotConfigurationAudit"
+                                  PageSizeOptions="new int[] { 25, 50, 100, 250 }" />
+            </PagerContent>
+            <NoRecordsContent>
+                <MudText>No audit records found.</MudText>
+            </NoRecordsContent>
+            <LoadingContent>
+                <MudText>Loading...</MudText>
+            </LoadingContent>
+        </MudDataGrid>
+    </div>
+</div>
+
+<style>
+    .tsca-page {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: hidden;
+    }
+
+    .tsca-grid-wrapper {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+    }
+
+    /* Let the MudDataGrid's internal table size to its content
+       so the wrapper's horizontal scrollbar takes over. */
+    .tsca-grid-wrapper .mud-table-container {
+        overflow-x: visible;
+    }
+</style>
+
+@code {
+    private List<ToolSlotConfigurationAudit> _items = new();
+    private bool _loading = true;
+    private string _searchString = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        _loading = true;
+        try
+        {
+            var rows = await ToolSlotConfigurationAuditService.GetAllAsync();
+            _items = rows.ToList();
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Func<ToolSlotConfigurationAudit, bool> _quickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+            return true;
+
+        var s = _searchString.Trim();
+
+        return Contains(x.ToolSlotConfigurationId.ToString(), s)
+            || Contains(x.AuditAction, s)
+            || Contains(x.FieldName, s)
+            || Contains(x.OldValue, s)
+            || Contains(x.NewValue, s)
+            || Contains(x.ChangedBy, s);
+    };
+
+    private static bool Contains(string? value, string search)
+        => !string.IsNullOrEmpty(value)
+           && value.Contains(search, StringComparison.OrdinalIgnoreCase);
+}

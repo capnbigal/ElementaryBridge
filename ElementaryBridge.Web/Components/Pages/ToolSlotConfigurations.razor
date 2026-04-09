@@ -1,15 +1,21 @@
 @page "/tool-slot-configurations"
+@using ElementaryBridge.Web.Components.Shared
 @inject IToolSlotConfigurationService ToolSlotConfigurationService
+@inject ISnackbar Snackbar
 
 <PageTitle>Tool Slot Configurations</PageTitle>
 
 <div class="tsc-page">
-    <MudText Typo="Typo.h5" Class="mb-4">Tool Slot Configurations</MudText>
+    <MudText Typo="Typo.h5" Class="mb-3">Tool Slot Configurations</MudText>
 
     <div class="tsc-grid-wrapper">
-        <MudDataGrid T="ToolSlotConfiguration"
+        <MudDataGrid @ref="_grid"
+                     T="ToolSlotConfiguration"
                      Items="@_items"
-                     ReadOnly="true"
+                     ReadOnly="false"
+                     EditMode="DataGridEditMode.Cell"
+                     EditTrigger="DataGridEditTrigger.OnRowClick"
+                     CommittedItemChanges="OnCommittedItemChangesAsync"
                      Dense="true"
                      Hover="true"
                      Bordered="true"
@@ -17,11 +23,19 @@
                      Loading="@_loading"
                      SortMode="SortMode.Multiple"
                      Filterable="true"
-                     FilterMode="DataGridFilterMode.ColumnFilterRow"
+                     FilterMode="DataGridFilterMode.ColumnFilterMenu"
                      QuickFilter="@_quickFilter"
                      FixedHeader="true"
-                     Height="calc(100vh - 260px)">
+                     Height="calc(100vh - 280px)">
             <ToolBarContent>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="AddNewRowAsync">
+                    Add new
+                </MudButton>
+                <MudSpacer />
                 <MudTextField @bind-Value="_searchString"
                               Placeholder="Search..."
                               Adornment="Adornment.Start"
@@ -32,31 +46,125 @@
                               Clearable="true" />
             </ToolBarContent>
             <Columns>
-                <PropertyColumn Property="x => x.CID" Title="CID" />
-                <PropertyColumn Property="x => x.FAMILY" Title="FAMILY" />
-                <PropertyColumn Property="x => x.MT_CODE" Title="MT_CODE" />
-                <PropertyColumn Property="x => x.DESTINATION" Title="DESTINATION" />
-                <PropertyColumn Property="x => x.FCL1" Title="FCL1" />
-                <PropertyColumn Property="x => x.FCL2" Title="FCL2" />
-                <PropertyColumn Property="x => x.FCR1" Title="FCR1" />
-                <PropertyColumn Property="x => x.FFL1" Title="FFL1" />
-                <PropertyColumn Property="x => x.FFL2" Title="FFL2" />
-                <PropertyColumn Property="x => x.FFR1" Title="FFR1" />
-                <PropertyColumn Property="x => x.FFR2" Title="FFR2" />
-                <PropertyColumn Property="x => x.FFR3" Title="FFR3" />
-                <PropertyColumn Property="x => x.FFR4" Title="FFR4" />
-                <PropertyColumn Property="x => x.RCL1" Title="RCL1" />
-                <PropertyColumn Property="x => x.RCR1" Title="RCR1" />
-                <PropertyColumn Property="x => x.RCR2" Title="RCR2" />
-                <PropertyColumn Property="x => x.RFL1" Title="RFL1" />
-                <PropertyColumn Property="x => x.RFR1" Title="RFR1" />
-                <PropertyColumn Property="x => x.RFR2" Title="RFR2" />
-                <TemplateColumn Title="IsActive" SortBy="@(x => x.IsActive)">
+                <PropertyColumn Property="x => x.CID" Title="CID" Filterable="false" Editable="false" />
+
+                <PropertyColumn Property="x => x.FAMILY" Title="FAMILY">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FAMILY)" Source="@_items" Label="FAMILY" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.MT_CODE" Title="MT_CODE">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.MT_CODE)" Source="@_items" Label="MT_CODE" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.DESTINATION" Title="DESTINATION">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.DESTINATION)" Source="@_items" Label="DESTINATION" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FCL1" Title="FCL1">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FCL1)" Source="@_items" Label="FCL1" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FCL2" Title="FCL2">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FCL2)" Source="@_items" Label="FCL2" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FCR1" Title="FCR1">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FCR1)" Source="@_items" Label="FCR1" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FFL1" Title="FFL1">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FFL1)" Source="@_items" Label="FFL1" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FFL2" Title="FFL2">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FFL2)" Source="@_items" Label="FFL2" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FFR1" Title="FFR1">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FFR1)" Source="@_items" Label="FFR1" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FFR2" Title="FFR2">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FFR2)" Source="@_items" Label="FFR2" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FFR3" Title="FFR3">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FFR3)" Source="@_items" Label="FFR3" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.FFR4" Title="FFR4">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.FFR4)" Source="@_items" Label="FFR4" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.RCL1" Title="RCL1">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.RCL1)" Source="@_items" Label="RCL1" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.RCR1" Title="RCR1">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.RCR1)" Source="@_items" Label="RCR1" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.RCR2" Title="RCR2">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.RCR2)" Source="@_items" Label="RCR2" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.RFL1" Title="RFL1">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.RFL1)" Source="@_items" Label="RFL1" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.RFR1" Title="RFR1">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.RFR1)" Source="@_items" Label="RFR1" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.RFR2" Title="RFR2">
+                    <FilterTemplate>
+                        <ValueListFilter Context="@context" Getter="@(x => x.RFR2)" Source="@_items" Label="RFR2" />
+                    </FilterTemplate>
+                </PropertyColumn>
+
+                <TemplateColumn Title="IsActive" SortBy="@(x => x.IsActive)" Filterable="false">
                     <CellTemplate>
                         <MudIcon Icon="@(context.Item.IsActive ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.Cancel)"
                                  Color="@(context.Item.IsActive ? Color.Success : Color.Default)"
                                  Size="Size.Small" />
                     </CellTemplate>
+                    <EditTemplate>
+                        <MudCheckBox T="bool" @bind-Value="context.Item.IsActive" Dense="true" Size="Size.Small" />
+                    </EditTemplate>
                 </TemplateColumn>
             </Columns>
             <PagerContent>
@@ -96,7 +204,9 @@
 </style>
 
 @code {
-    private IEnumerable<ToolSlotConfiguration> _items = Array.Empty<ToolSlotConfiguration>();
+    private MudDataGrid<ToolSlotConfiguration>? _grid;
+    private List<ToolSlotConfiguration> _items = new();
+    private ToolSlotConfiguration? _pendingNewItem;
     private bool _loading = true;
     private string _searchString = string.Empty;
 
@@ -110,13 +220,72 @@
         _loading = true;
         try
         {
-            _items = await ToolSlotConfigurationService.GetAllAsync();
+            var rows = await ToolSlotConfigurationService.GetAllAsync();
+            _items = rows.ToList();
         }
         finally
         {
             _loading = false;
         }
     }
+
+    // Fires after MudDataGrid commits an inline cell edit (blur / Enter / next cell).
+    // The grid has already mutated the row in _items, so we just persist it.
+    private async Task OnCommittedItemChangesAsync(ToolSlotConfiguration item)
+    {
+        try
+        {
+            await ToolSlotConfigurationService.UpdateAsync(item);
+
+            // Release the "pending new row" lock once its required fields are filled.
+            if (_pendingNewItem is not null
+                && ReferenceEquals(_pendingNewItem, item)
+                && IsRequiredFieldsComplete(item))
+            {
+                _pendingNewItem = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to save changes: {ex.Message}", Severity.Error);
+        }
+    }
+
+    // Insert a new empty row, save it (so it gets a CID), append it to the
+    // in-memory list, and jump the pager to the last page so the user can see it.
+    private async Task AddNewRowAsync()
+    {
+        // Refuse to add another new row if there is already one waiting whose
+        // required fields haven't been filled in yet. Navigate to it instead.
+        if (_pendingNewItem is not null && !IsRequiredFieldsComplete(_pendingNewItem))
+        {
+            Snackbar.Add(
+                "Please fill in FAMILY, MT_CODE, and DESTINATION on the new row before adding another.",
+                Severity.Warning);
+
+            _grid?.NavigateTo(Page.Last);
+            return;
+        }
+
+        try
+        {
+            var newItem = new ToolSlotConfiguration { IsActive = true };
+            await ToolSlotConfigurationService.AddAsync(newItem);
+            _items.Add(newItem);
+            _pendingNewItem = newItem;
+
+            _grid?.NavigateTo(Page.Last);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to add new row: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private static bool IsRequiredFieldsComplete(ToolSlotConfiguration item)
+        => !string.IsNullOrWhiteSpace(item.FAMILY)
+        && !string.IsNullOrWhiteSpace(item.MT_CODE)
+        && !string.IsNullOrWhiteSpace(item.DESTINATION);
 
     private Func<ToolSlotConfiguration, bool> _quickFilter => x =>
     {

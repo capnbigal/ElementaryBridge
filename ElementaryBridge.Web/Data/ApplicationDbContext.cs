@@ -11,6 +11,7 @@ public class ApplicationDbContext : DbContext
     }
 
     public DbSet<ToolSlotConfiguration> ToolSlotConfigurations => Set<ToolSlotConfiguration>();
+    public DbSet<ToolSlotConfigurationAudit> ToolSlotConfigurationAudits => Set<ToolSlotConfigurationAudit>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,7 +19,13 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<ToolSlotConfiguration>(entity =>
         {
-            entity.ToTable("ToolSlotConfigurations", "dbo");
+            // Declare the audit trigger so EF Core does not try to use the
+            // OUTPUT clause for SaveChanges (which is incompatible with tables
+            // that have triggers). See aka.ms/efcore-docs-sqlserver-save-changes-and-output-clause
+            entity.ToTable(
+                "ToolSlotConfigurations",
+                "dbo",
+                tb => tb.HasTrigger("trg_ToolSlotConfigurations_Audit"));
             entity.HasKey(e => e.CID);
 
             entity.Property(e => e.CID).HasColumnName("CID").ValueGeneratedOnAdd();
@@ -41,6 +48,21 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.RFR1).HasColumnName("RFR1").HasMaxLength(255);
             entity.Property(e => e.RFR2).HasColumnName("RFR2").HasMaxLength(255);
             entity.Property(e => e.IsActive).HasColumnName("IsActive");
+        });
+
+        modelBuilder.Entity<ToolSlotConfigurationAudit>(entity =>
+        {
+            entity.ToTable("ToolSlotConfigurationAudits", "dbo");
+            entity.HasKey(e => e.AuditId);
+
+            entity.Property(e => e.AuditId).HasColumnName("AuditId").ValueGeneratedOnAdd();
+            entity.Property(e => e.ToolSlotConfigurationId).HasColumnName("ToolSlotConfigurationId");
+            entity.Property(e => e.AuditAction).HasColumnName("AuditAction").HasMaxLength(10);
+            entity.Property(e => e.FieldName).HasColumnName("FieldName").HasMaxLength(128);
+            entity.Property(e => e.OldValue).HasColumnName("OldValue");
+            entity.Property(e => e.NewValue).HasColumnName("NewValue");
+            entity.Property(e => e.ChangedOnUtc).HasColumnName("ChangedOnUtc");
+            entity.Property(e => e.ChangedBy).HasColumnName("ChangedBy").HasMaxLength(256);
         });
     }
 }
